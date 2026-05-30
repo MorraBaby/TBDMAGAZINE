@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Buttons</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101113;
+      --button: #f4f1e8;
+      --button-active: #ffffff;
+      --progress: #2f8f73;
+      --text: #101113;
+      --shadow: rgba(0, 0, 0, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    .controls {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: min(92vw, 920px);
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 260ms ease;
+    }
+
+    body.is-video-playing:not(.show-controls) .controls {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .track-button {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0;
+      overflow: hidden;
+      flex: 0 0 auto;
+      background: var(--button);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 16px 42px var(--shadow);
+      transition:
+        width 260ms ease,
+        background-color 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .track-button:hover,
+    .track-button:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+      box-shadow: 0 20px 52px var(--shadow);
+    }
+
+    .track-button.is-active {
+      width: 230px;
+      background: var(--button-active);
+    }
+
+    .track-button__progress {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: var(--progress);
+      transform-origin: left center;
+      transition: width 120ms linear;
+    }
+
+    .track-button__label {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      mix-blend-mode: multiply;
+      user-select: none;
+    }
+
+    .youtube-host {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      opacity: 1;
+      pointer-events: auto;
+      background: #000000;
+      visibility: hidden;
+    }
+
+    .youtube-host.is-visible {
+      visibility: visible;
+    }
+
+    .youtube-host iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .motion-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      background: transparent;
+    }
+
+    body.is-video-playing .motion-layer {
+      display: block;
+    }
+
+    .bandcamp-host {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 4;
+      width: 400px;
+      height: 120px;
+      max-width: calc(100vw - 32px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(10px);
+      transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
+    }
+
+    .bandcamp-host.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .bandcamp-host iframe {
+      width: 100%;
+      height: 120px;
+      border: 0;
+    }
+
+    .soundcloud-host {
+      position: fixed;
+      left: -420px;
+      bottom: 140px;
+      width: 400px;
+      height: 166px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .soundcloud-host iframe {
+      width: 400px;
+      height: 166px;
+      border: 0;
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        gap: 10px;
+      }
+
+      .track-button {
+        width: 44px;
+        height: 44px;
+      }
+
+      .track-button.is-active {
+        width: 132px;
+      }
+
+      .track-button__label {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="controls" aria-label="Tracce audio">
+    <button class="track-button" type="button" data-track="0" aria-label="Traccia 1">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">1</span>
+    </button>
+    <button class="track-button" type="button" data-track="1" aria-label="Traccia 2">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">2</span>
+    </button>
+    <button class="track-button" type="button" data-track="2" aria-label="Traccia 3">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">3</span>
+    </button>
+    <button class="track-button" type="button" data-track="3" aria-label="Traccia 4">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">4</span>
+    </button>
+    <button class="track-button" type="button" data-track="4" aria-label="Traccia 5">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">5</span>
+    </button>
+    <button class="track-button" type="button" data-track="5" aria-label="Traccia 6">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">6</span>
+    </button>
+    <button class="track-button" type="button" data-track="6" aria-label="Traccia 7">
+      <span class="track-button__progress"></span>
+      <span class="track-button__label">7</span>
+    </button>
+  </main>
+
+  <div class="youtube-host" aria-hidden="true">
+    <div id="youtube-player"></div>
+  </div>
+  <div class="motion-layer" aria-hidden="true"></div>
+  <div class="bandcamp-host" aria-hidden="true">
+    <iframe
+      id="bandcamp-player"
+      title="Bandcamp player"
+      allow="autoplay"
+      loading="lazy">
+    </iframe>
+  </div>
+  <div class="soundcloud-host" aria-hidden="true">
+    <iframe
+      id="soundcloud-player"
+      title="SoundCloud player"
+      allow="autoplay"
+      loading="lazy">
+    </iframe>
+  </div>
+
+  <script>
+    const tracks = [
+      { type: "youtube", id: "9nVJ-oGFc1o" },
+      { type: "youtube", id: "feHwYZOQtuY" },
+      {
+        type: "bandcamp",
+        album: "2333437796",
+        track: "3113170437",
+        duration: 351,
+        after: {
+          type: "youtube",
+          id: "1jlD25i2pyY"
+        }
+      },
+      {
+        type: "soundcloud",
+        url: "https://soundcloud.com/jajajaneeneenee/gathering-in-a-polyphonic-mooooaaaaaaann-safeguards-solidarity-mmaudio"
+      },
+      {
+        type: "bandcamp",
+        album: "1247373571",
+        track: "161932149",
+        duration: 204
+      },
+      {
+        type: "youtube",
+        id: "ke9vvGm-IBc",
+        after: {
+          type: "bandcamp",
+          album: "4275002128",
+          track: "2977088820",
+          duration: 133
+        }
+      },
+      { type: "youtube", id: "vVMSS4Amt6M" }
+    ];
+
+    const buttons = Array.from(document.querySelectorAll(".track-button"));
+    const youtubeHost = document.querySelector(".youtube-host");
+    const motionLayer = document.querySelector(".motion-layer");
+    const bandcampHost = document.querySelector(".bandcamp-host");
+    const bandcampPlayer = document.querySelector("#bandcamp-player");
+    const soundcloudPlayer = document.querySelector("#soundcloud-player");
+    const audio = new Audio();
+
+    let activeIndex = -1;
+    let nextIndex = 0;
+    let progressFrame = null;
+    let youtubePlayer = null;
+    let youtubeApiReady = false;
+    let pendingYoutubeIndex = null;
+    let cuedYoutubeId = null;
+    let controlsTimer = null;
+    let bandcampStartedAt = 0;
+    let activePlaybackType = null;
+    let soundcloudWidget = null;
+    let soundcloudApiReady = false;
+    let soundcloudPlaying = false;
+
+    const youtubeApiScript = document.createElement("script");
+    youtubeApiScript.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(youtubeApiScript);
+
+    const soundcloudApiScript = document.createElement("script");
+    soundcloudApiScript.src = "https://w.soundcloud.com/player/api.js";
+    soundcloudApiScript.addEventListener("load", () => {
+      soundcloudApiReady = true;
+    });
+    document.head.appendChild(soundcloudApiScript);
+
+    window.onYouTubeIframeAPIReady = () => {
+      youtubeApiReady = true;
+      youtubePlayer = new YT.Player("youtube-player", {
+        width: "100%",
+        height: "100%",
+        videoId: tracks[0].id,
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          disablekb: 1,
+          modestbranding: 1,
+          mute: 1,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady: () => {
+            const iframe = youtubePlayer.getIframe();
+            iframe.setAttribute("allow", "autoplay; encrypted-media");
+            youtubePlayer.mute();
+            youtubePlayer.setVolume(0);
+            cuedYoutubeId = tracks[0].id;
+
+            if (pendingYoutubeIndex !== null) {
+              playYoutubeTrack(pendingYoutubeIndex);
+              pendingYoutubeIndex = null;
+              return;
+            }
+
+            autoplayFirstTrack();
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              document.body.classList.add("is-video-playing");
+              revealControlsTemporarily();
+
+              if (progressFrame) {
+                cancelAnimationFrame(progressFrame);
+              }
+
+              updateProgress();
+            }
+
+            if (event.data === YT.PlayerState.ENDED) {
+              const track = tracks[activeIndex];
+
+              if (activePlaybackType === "youtube" && track?.after?.type === "bandcamp") {
+                playFollowUpBandcamp(activeIndex, track.after);
+                return;
+              }
+
+              finishActiveTrack();
+            }
+          }
+        }
+      });
+    };
+
+    function resetButtons() {
+      buttons.forEach((button) => {
+        button.classList.remove("is-active");
+        button.querySelector(".track-button__progress").style.width = "0%";
+      });
+    }
+
+    function setYoutubeVisible(isVisible) {
+      youtubeHost.classList.toggle("is-visible", isVisible);
+      youtubeHost.setAttribute("aria-hidden", String(!isVisible));
+      document.body.classList.toggle("is-video-playing", isVisible);
+
+      if (isVisible) {
+        revealControlsTemporarily();
+        return;
+      }
+
+      document.body.classList.remove("show-controls");
+
+      if (controlsTimer) {
+        clearTimeout(controlsTimer);
+        controlsTimer = null;
+      }
+    }
+
+    function setBandcampVisible(isVisible) {
+      bandcampHost.classList.toggle("is-visible", isVisible);
+      bandcampHost.setAttribute("aria-hidden", String(!isVisible));
+    }
+
+    function stopAllPlayback() {
+      audio.pause();
+
+      if (youtubePlayer && typeof youtubePlayer.stopVideo === "function") {
+        youtubePlayer.stopVideo();
+      }
+
+      bandcampPlayer.removeAttribute("src");
+      setBandcampVisible(false);
+      soundcloudPlaying = false;
+      soundcloudPlayer.removeAttribute("src");
+      setYoutubeVisible(false);
+      activePlaybackType = null;
+    }
+
+    function getActiveDuration() {
+      const track = tracks[activeIndex];
+
+      if (!track) {
+        return 0;
+      }
+
+      if (activePlaybackType === "youtube" && youtubePlayer) {
+        return youtubePlayer.getDuration() || 0;
+      }
+
+      if (activePlaybackType === "audio") {
+        return audio.duration || 0;
+      }
+
+      return 0;
+    }
+
+    function getActiveCurrentTime() {
+      const track = tracks[activeIndex];
+
+      if (!track) {
+        return 0;
+      }
+
+      if (activePlaybackType === "youtube" && youtubePlayer) {
+        return youtubePlayer.getCurrentTime() || 0;
+      }
+
+      if (activePlaybackType === "audio") {
+        return audio.currentTime || 0;
+      }
+
+      return 0;
+    }
+
+    function isActiveTrackPlaying() {
+      const track = tracks[activeIndex];
+
+      if (!track) {
+        return false;
+      }
+
+      if (activePlaybackType === "youtube" && youtubePlayer && window.YT) {
+        const state = youtubePlayer.getPlayerState();
+        return state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING;
+      }
+
+      if (activePlaybackType === "audio") {
+        return !audio.paused && !audio.ended;
+      }
+
+      if (activePlaybackType === "soundcloud") {
+        return soundcloudPlaying;
+      }
+
+      return false;
+    }
+
+    function updateProgress() {
+      const duration = getActiveDuration();
+
+      if (activeIndex < 0 || !Number.isFinite(duration) || duration === 0) {
+        progressFrame = requestAnimationFrame(updateProgress);
+        return;
+      }
+
+      const progress = Math.min((getActiveCurrentTime() / duration) * 100, 100);
+      buttons[activeIndex].querySelector(".track-button__progress").style.width = `${progress}%`;
+
+      if (isActiveTrackPlaying()) {
+        progressFrame = requestAnimationFrame(updateProgress);
+      }
+    }
+
+    async function playTrack(index) {
+      if (activeIndex === index && isActiveTrackPlaying()) {
+        return;
+      }
+
+      if (progressFrame) {
+        cancelAnimationFrame(progressFrame);
+      }
+
+      stopAllPlayback();
+
+      activeIndex = index;
+      nextIndex = (index + 1) % tracks.length;
+
+      resetButtons();
+      buttons[index].classList.add("is-active");
+
+      if (tracks[index].type === "youtube") {
+        activePlaybackType = "youtube";
+        setYoutubeVisible(true);
+        playYoutubeTrack(index);
+        return;
+      }
+
+      if (tracks[index].type === "bandcamp") {
+        activePlaybackType = "bandcamp";
+        playBandcampTrack(index);
+        return;
+      }
+
+      if (tracks[index].type === "soundcloud") {
+        activePlaybackType = "soundcloud";
+        playSoundcloudTrack(index);
+        return;
+      }
+
+      activePlaybackType = "audio";
+      await playAudioTrack(index);
+    }
+
+    async function playAudioTrack(index) {
+      audio.src = tracks[index].src;
+      audio.currentTime = 0;
+
+      try {
+        await audio.play();
+        updateProgress();
+      } catch (error) {
+        buttons[index].classList.remove("is-active");
+        console.warn(`Impossibile avviare la traccia ${index + 1}. Controlla il percorso del file audio.`, error);
+      }
+    }
+
+    function playYoutubeTrack(index, shouldMute = false, videoId = tracks[index].id) {
+      if (!youtubeApiReady || !youtubePlayer || typeof youtubePlayer.loadVideoById !== "function") {
+        pendingYoutubeIndex = index;
+        return;
+      }
+
+      if (cuedYoutubeId !== videoId) {
+        youtubePlayer.loadVideoById(videoId);
+        cuedYoutubeId = videoId;
+      }
+
+      if (shouldMute) {
+        youtubePlayer.mute();
+        youtubePlayer.setVolume(0);
+      } else {
+        youtubePlayer.unMute();
+        youtubePlayer.setVolume(100);
+      }
+
+      youtubePlayer.playVideo();
+      updateProgress();
+    }
+
+    function playFollowUpYoutube(index, videoId) {
+      if (progressFrame) {
+        cancelAnimationFrame(progressFrame);
+      }
+
+      buttons[index].querySelector(".track-button__progress").style.width = "0%";
+      bandcampPlayer.removeAttribute("src");
+      activePlaybackType = "youtube";
+      setYoutubeVisible(true);
+      playYoutubeTrack(index, false, videoId);
+    }
+
+    function playBandcampTrack(index, bandcampTrack = tracks[index]) {
+      const track = bandcampTrack;
+      const embedUrl = [
+        "https://bandcamp.com/EmbeddedPlayer",
+        `track=${track.track}`,
+        "size=large",
+        "bgcol=ffffff",
+        "linkcol=333333",
+        "tracklist=false",
+        "artwork=small",
+        "autoplay=true",
+        "transparent=true"
+      ].join("/");
+
+      bandcampStartedAt = performance.now();
+      setBandcampVisible(true);
+      bandcampPlayer.src = `${embedUrl}/`;
+      updateBandcampProgress(index, track);
+    }
+
+    function playFollowUpBandcamp(index, bandcampTrack) {
+      if (progressFrame) {
+        cancelAnimationFrame(progressFrame);
+      }
+
+      buttons[index].querySelector(".track-button__progress").style.width = "0%";
+      setYoutubeVisible(false);
+      bandcampPlayer.removeAttribute("src");
+      activePlaybackType = "bandcamp";
+      playBandcampTrack(index, bandcampTrack);
+    }
+
+    function playSoundcloudTrack(index) {
+      const track = tracks[index];
+      const params = new URLSearchParams({
+        url: track.url,
+        auto_play: "false",
+        buying: "false",
+        sharing: "false",
+        download: "false",
+        show_artwork: "false",
+        show_comments: "false",
+        show_playcount: "false",
+        show_user: "false",
+        hide_related: "true",
+        visual: "false"
+      });
+
+      const startWidget = () => {
+        if (!window.SC || !soundcloudApiReady) {
+          setTimeout(startWidget, 80);
+          return;
+        }
+
+        soundcloudWidget = SC.Widget(soundcloudPlayer);
+        soundcloudWidget.bind(SC.Widget.Events.READY, () => {
+          soundcloudWidget.seekTo(0);
+          soundcloudWidget.play();
+        });
+        soundcloudWidget.bind(SC.Widget.Events.PLAY, () => {
+          soundcloudPlaying = true;
+        });
+        soundcloudWidget.bind(SC.Widget.Events.PAUSE, () => {
+          soundcloudPlaying = false;
+        });
+        soundcloudWidget.bind(SC.Widget.Events.FINISH, () => {
+          soundcloudPlaying = false;
+          finishActiveTrack();
+        });
+        soundcloudWidget.bind(SC.Widget.Events.PLAY_PROGRESS, (event) => {
+          if (activeIndex !== index || !event.duration) {
+            return;
+          }
+
+          const progress = Math.min((event.currentPosition / event.duration) * 100, 100);
+          buttons[index].querySelector(".track-button__progress").style.width = `${progress}%`;
+        });
+      };
+
+      soundcloudPlaying = false;
+      soundcloudPlayer.src = `https://w.soundcloud.com/player/?${params.toString()}`;
+      startWidget();
+    }
+
+    function updateBandcampProgress(index, bandcampTrack = tracks[index]) {
+      const track = bandcampTrack;
+      const elapsedSeconds = (performance.now() - bandcampStartedAt) / 1000;
+      const progress = Math.min((elapsedSeconds / track.duration) * 100, 100);
+
+      buttons[index].querySelector(".track-button__progress").style.width = `${progress}%`;
+
+      if (progress < 100 && activeIndex === index) {
+        progressFrame = requestAnimationFrame(() => updateBandcampProgress(index, track));
+        return;
+      }
+
+      if (activeIndex === index && track.after?.type === "youtube") {
+        playFollowUpYoutube(index, track.after.id);
+        return;
+      }
+
+      if (activeIndex === index) {
+        finishActiveTrack();
+      }
+    }
+
+    function autoplayFirstTrack() {
+      activeIndex = 0;
+      nextIndex = 1;
+      resetButtons();
+      buttons[0].classList.add("is-active");
+      setYoutubeVisible(true);
+      playYoutubeTrack(0, true);
+    }
+
+    function revealControlsTemporarily() {
+      if (!youtubeHost.classList.contains("is-visible")) {
+        return;
+      }
+
+      document.body.classList.add("show-controls");
+
+      if (controlsTimer) {
+        clearTimeout(controlsTimer);
+      }
+
+      controlsTimer = setTimeout(() => {
+        document.body.classList.remove("show-controls");
+      }, 1800);
+    }
+
+    function playNextTrack() {
+      playTrack(nextIndex);
+    }
+
+    buttons.forEach((button, index) => {
+      button.addEventListener("click", () => playTrack(index));
+    });
+
+    window.addEventListener("keydown", (event) => {
+      const isSpacebar = event.code === "Space" || event.key === " ";
+
+      if (!isSpacebar || event.repeat) {
+        return;
+      }
+
+      event.preventDefault();
+      playNextTrack();
+    });
+
+    window.addEventListener("mousemove", revealControlsTemporarily);
+    window.addEventListener("touchstart", revealControlsTemporarily, { passive: true });
+    motionLayer.addEventListener("mousemove", revealControlsTemporarily);
+    motionLayer.addEventListener("touchstart", revealControlsTemporarily, { passive: true });
+
+    function finishActiveTrack() {
+      if (progressFrame) {
+        cancelAnimationFrame(progressFrame);
+      }
+
+      if (activeIndex >= 0) {
+        buttons[activeIndex].querySelector(".track-button__progress").style.width = "100%";
+        buttons[activeIndex].classList.remove("is-active");
+      }
+
+      setYoutubeVisible(false);
+      bandcampPlayer.removeAttribute("src");
+      setBandcampVisible(false);
+      soundcloudPlaying = false;
+      soundcloudPlayer.removeAttribute("src");
+      activePlaybackType = null;
+      activeIndex = -1;
+    }
+
+    audio.addEventListener("ended", finishActiveTrack);
+  </script>
+</body>
+</html>
